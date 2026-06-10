@@ -1,0 +1,18 @@
+# sample_list.txt — Example
+# Replace these with your actual SRA accession IDs
+# One accession per line. Lines starting with # are ignored.
+#
+# Get accession IDs from:
+#   https://www.ncbi.nlm.nih.gov/sra
+#   https://www.ncbi.nlm.nih.gov/geo
+#
+SRR12345678
+SRR12345679
+SRR12345680
+SRR12345681
+SRR12345682
+SRR12345683
+SRR12345684
+SRR12345685
+SRR12345686
+SRR12345687

@@ -1,0 +1,6 @@
+# NGS Pipeline Python dependencies
+# Author: Dr. Kartikay Prasad
+
+# No heavy dependencies — pipeline uses subprocess to call bioinformatics tools.
+# These are for any future utility enhancements.
+pathlib2>=2.3.7

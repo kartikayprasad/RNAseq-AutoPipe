@@ -1,0 +1,40 @@
+# NGS Pipeline .gitignore
+# Author: Dr. Kartikay Prasad
+
+# Pipeline outputs (large files — do not commit to GitHub)
+fastq/
+trimmed/
+qc/
+rsem_results/
+counts/
+deseq2/
+genome/star_index/
+genome/rsem_ref/
+
+# Keep genome folder structure but not the large files
+genome/*.fa
+genome/*.fasta
+genome/*.gtf
+genome/*.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv
+venv/
+*.egg-info/
+dist/
+build/
+
+# R
+.Rhistory
+.RData
+*.Rproj
+
+# System
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

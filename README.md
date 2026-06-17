@@ -1,12 +1,12 @@
 # NGS RNA-seq Pipeline
 
-**Author:** Dr. Kartikay Prasad  
-**Email:** kartikayprasad@gmail.com  
+**Author:** Dr. Kartikay Prasad
+**Email:** kartikayprasad@gmail.com
 **GitHub:** [kartikayprasad](https://github.com/kartikayprasad)
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Docker Ready](https://img.shields.io/badge/docker-ready-brightgreen.svg)](Dockerfile)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/kartikayprasad/RNAseq-AutoPipe/blob/main/LICENSE)
+[![Docker Ready](https://img.shields.io/badge/docker-ready-brightgreen.svg)](https://github.com/kartikayprasad/RNAseq-AutoPipe/blob/main/Dockerfile)
 
 ---
 
@@ -97,21 +97,23 @@ project/
 ## Requirements
 
 ### Option A — Run with Docker (Recommended)
+
 Only Docker is needed. All tools are pre-installed in the image.
 
 ### Option B — Run Locally
+
 Install the following tools and ensure they are available in your `PATH`:
 
-| Tool | Version | Purpose |
-|---|---|---|
-| Python | ≥ 3.8 | Pipeline script |
-| SRA Toolkit | ≥ 3.0 | `prefetch`, `fasterq-dump` |
-| FastQC | ≥ 0.12 | Quality control |
-| Fastp | ≥ 0.23 | Adaptive trimming |
-| STAR | ≥ 2.7 | Genome alignment |
-| RSEM | ≥ 1.3 | Expression quantification |
-| R | ≥ 4.0 | DESeq2 analysis |
-| R packages | — | DESeq2, ggplot2, pheatmap |
+| Tool        | Version | Purpose                    |
+| ----------- | ------- | -------------------------- |
+| Python      | ≥ 3.8   | Pipeline script            |
+| SRA Toolkit | ≥ 3.0   | `prefetch`, `fasterq-dump` |
+| FastQC      | ≥ 0.12  | Quality control            |
+| Fastp       | ≥ 0.23  | Adaptive trimming          |
+| STAR        | ≥ 2.7   | Genome alignment           |
+| RSEM        | ≥ 1.3   | Expression quantification  |
+| R           | ≥ 4.0   | DESeq2 analysis            |
+| R packages  | —       | DESeq2, ggplot2, pheatmap  |
 
 ---
 
@@ -128,6 +130,7 @@ project/
 ```
 
 `sample_list.txt` — one SRA accession ID per line:
+
 ```
 SRR12345678
 SRR12345679
@@ -141,6 +144,7 @@ python pipeline.py --all --threads 8
 ```
 
 The pipeline will ask you at the DESeq2 step:
+
 ```
 How many are CONTROL samples? 5
 How many are TREATMENT samples? 5
@@ -180,32 +184,63 @@ python pipeline.py --all --verbose
 
 ## Docker Usage
 
-### Pull and run (no installation needed)
+All tools (SRA Toolkit, FastQC, Fastp, STAR, RSEM, R + DESeq2) are pre-installed
+inside the image — you only need Docker installed on your machine.
+
+### 1. Clone and build the image
 
 ```bash
-# 1. Pull the image
-docker pull kartikayprasad/ngs-pipeline:latest
+git clone https://github.com/kartikayprasad/RNAseq-AutoPipe.git
+cd RNAseq-AutoPipe
+docker build -t rnaseq-autopipe .
+```
 
-# 2. Run full pipeline (mount your project folder to /data)
+### 2. Prepare your project folder
+
+The pipeline reads everything from a single folder that you mount to `/data`:
+
+```
+project/
+├── sample_list.txt        # one SRA accession ID per line
+└── genome/
+    ├── genome.fa
+    └── annotation.gtf
+```
+
+### 3. Run the full pipeline
+
+The image's entrypoint is the pipeline itself, so you pass only pipeline flags.
+Use an **absolute** path for the mount.
+
+```bash
 docker run --rm \
-  -v /path/to/your/project:/data \
-  kartikayprasad/ngs-pipeline:latest \
+  -v /absolute/path/to/your/project:/data \
+  rnaseq-autopipe \
   --all --threads 8
+```
 
-# 3. Run a single step
+### 4. Run a single step
+
+```bash
 docker run --rm \
-  -v /path/to/your/project:/data \
-  kartikayprasad/ngs-pipeline:latest \
+  -v /absolute/path/to/your/project:/data \
+  rnaseq-autopipe \
   --download --threads 4
 ```
 
-### Build from source
+Any pipeline flag works the same way: `--qc`, `--trim`, `--align`, `--counts`,
+`--deseq2`, `--skip-qc`, `--skip-trim`, `--verbose`.
+
+### Note on the DESeq2 step
+
+The DESeq2 step prompts for the number of control and treatment samples on
+stdin. To run it inside Docker, attach an interactive terminal:
 
 ```bash
-git clone https://github.com/kartikayprasad/ngs-pipeline.git
-cd ngs-pipeline
-docker build -t ngs-pipeline .
-docker run --rm -v /path/to/project:/data ngs-pipeline --all
+docker run --rm -it \
+  -v /absolute/path/to/your/project:/data \
+  rnaseq-autopipe \
+  --all --threads 8
 ```
 
 ---
@@ -214,15 +249,15 @@ docker run --rm -v /path/to/project:/data ngs-pipeline --all
 
 ### `deseq2_final_results.csv`
 
-| Column | Description |
-|---|---|
-| `gene_id` | Ensembl gene ID |
-| `baseMean` | Average expression across all samples |
-| `log2FoldChange` | Fold change (treated vs control), log2 scale |
-| `lfcSE` | Standard error of log2FoldChange |
-| `stat` | Wald test statistic |
-| `pvalue` | Raw p-value |
-| `padj` | Adjusted p-value (Benjamini-Hochberg) ← use this |
+| Column           | Description                                      |
+| ---------------- | ------------------------------------------------ |
+| `gene_id`        | Ensembl gene ID                                  |
+| `baseMean`       | Average expression across all samples            |
+| `log2FoldChange` | Fold change (treated vs control), log2 scale     |
+| `lfcSE`          | Standard error of log2FoldChange                 |
+| `stat`           | Wald test statistic                              |
+| `pvalue`         | Raw p-value                                      |
+| `padj`           | Adjusted p-value (Benjamini-Hochberg) ← use this |
 
 Genes with `padj < 0.05` and `|log2FoldChange| > 1` are considered significantly
 differentially expressed.
@@ -235,11 +270,11 @@ If you use this pipeline in your research, please cite:
 
 ```
 Prasad, K. (2024). NGS RNA-seq Pipeline (v1.0.0).
-GitHub: https://github.com/kartikayprasad/ngs-pipeline
+GitHub: https://github.com/kartikayprasad/RNAseq-AutoPipe
 ```
 
 ---
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT License — see [LICENSE](https://github.com/kartikayprasad/RNAseq-AutoPipe/blob/main/LICENSE) for details.
